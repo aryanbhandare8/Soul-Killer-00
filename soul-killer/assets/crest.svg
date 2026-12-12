@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" fill="none">
+  <defs>
+    <radialGradient id="eclipseGlow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="52%" stop-color="#a855f7" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#050814" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="30" y1="20" x2="190" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="48%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+    <linearGradient id="bladeSteel" x1="98" y1="12" x2="122" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#a5f3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="slashTeal" x1="28" y1="138" x2="192" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#5eead4" stop-opacity="0.95"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="goldGuard" x1="82" y1="134" x2="138" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Ambient Aura -->
+  <circle cx="110" cy="96" r="88" fill="url(#eclipseGlow)"/>
+
+  <!-- Outer Runic Eclipse Halo -->
+  <circle cx="110" cy="96" r="68" stroke="url(#ringGrad)" stroke-width="2.5" stroke-dasharray="14 6 3 6" opacity="0.88"/>
+  <circle cx="110" cy="96" r="56" stroke="#38bdf8" stroke-width="1.2" opacity="0.45"/>
+
+  <!-- Fractured Veil Crystal Behind Blade -->
+  <polygon points="110,36 144,72 134,126 110,148 86,126 76,72" fill="#0f172a" stroke="#5eead4" stroke-width="1.8" opacity="0.9"/>
+  <polyline points="82,82 104,96 92,120" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <polyline points="138,80 116,96 128,122" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Sweeping Crescent Slash Arc -->
+  <path d="M 32 136 C 58 158, 146 144, 186 58 C 154 124, 72 138, 32 136 Z" fill="url(#slashTeal)" filter="url(#softGlow)"/>
+  <path d="M 42 54 C 74 36, 150 42, 182 118 C 148 58, 82 48, 42 54 Z" fill="#c084fc" opacity="0.55"/>
+
+  <!-- Piercing Sovereign Blade -->
+  <g filter="url(#softGlow)">
+    <polygon points="110,12 117,32 115,134 105,134 103,32" fill="url(#bladeSteel)"/>
+    <line x1="110" y1="18" x2="110" y2="132" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+  </g>
+
+  <!-- Hilt, Crossguard & Pommel -->
+  <path d="M 80 132 L 110 139 L 140 132 L 134 142 L 110 147 L 86 142 Z" fill="url(#goldGuard)" stroke="#78350f" stroke-width="1"/>
+  <rect x="106" y="146" width="8" height="24" rx="2" fill="#1e293b" stroke="#fbbf24" stroke-width="1.2"/>
+  <polygon points="110,170 118,179 110,188 102,179" fill="url(#goldGuard)"/>
+
+  <!-- 4 Cardinal Rune Diamonds -->
+  <polygon points="110,22 114,28 110,34 106,28" fill="#fde047"/>
+  <polygon points="34,96 40,100 34,104 28,100" fill="#5eead4"/>
+  <polygon points="186,96 192,100 186,104 180,100" fill="#5eead4"/>
+</svg>

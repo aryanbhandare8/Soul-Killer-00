@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SOUL KILLER — Shadow-Martial Action Platformer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/crest.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="src/config.js"></script>
+  <script defer src="src/storage.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/particles.js"></script>
+  <script defer src="src/physics.js"></script>
+  <script defer src="src/levels.js"></script>
+  <script defer src="src/combat.js"></script>
+  <script defer src="src/entities.js"></script>
+  <script defer src="src/renderer.js"></script>
+  <script defer src="src/ui.js"></script>
+  <script defer src="src/main.js"></script>
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Soul Killer Game Canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-left panel-glass">
+          <div class="bar-group">
+            <div class="bar-header">
+              <span class="label-tag">VITALITY</span>
+              <span id="hud-hp-text" class="val-text">115 / 115</span>
+            </div>
+            <div class="bar-track hp-track">
+              <div id="hud-hp-trail" class="bar-fill hp-trail"></div>
+              <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+            </div>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-header">
+              <span class="label-tag">SHADOW ART</span>
+              <span id="hud-shadow-hint" class="mini-hint">E: Bolt (35) / Surge (100)</span>
+            </div>
+            <div class="bar-track shadow-track">
+              <div id="hud-shadow-fill" class="bar-fill shadow-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-subrow">
+            <div class="stat-pill" title="Player Level & XP">
+              <span class="pill-key">LV <strong id="hud-level">1</strong></span>
+              <div class="xp-mini-track"><div id="hud-xp-fill" class="xp-mini-fill"></div></div>
+            </div>
+            <div id="hud-dash-pill" class="stat-pill ready" title="Shadow Dash (Shift)">
+              <span>DASH</span>
+              <strong id="hud-dash-text">READY</strong>
+            </div>
+            <button id="hud-heal-btn" class="stat-pill clickable" type="button" title="Use Healing Flask (Q)">
+              <span>FLASK [Q]</span>
+              <strong id="hud-flasks">2/2</strong>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="realm-badge panel-glass">
+            <span id="hud-realm-name">Whispering Twilight Glade</span>
+            <span class="sep">•</span>
+            <span id="hud-timer">00:00</span>
+          </div>
+
+          <div id="boss-hud" class="boss-hud panel-glass hidden">
+            <div class="boss-title-row">
+              <span id="boss-name" class="boss-name">Thornbound Sentinel</span>
+              <span id="boss-subtitle" class="boss-sub">Guardian of the Twilight Glade</span>
+            </div>
+            <div class="bar-track boss-track">
+              <div id="boss-hp-trail" class="bar-fill boss-trail"></div>
+              <div id="boss-hp-fill" class="bar-fill boss-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right panel-glass">
+          <div class="score-line">
+            <span class="label-tag">SCORE</span>
+            <strong id="hud-score" class="score-num">0</strong>
+          </div>
+          <div class="hud-meta-row">
+            <span id="hud-combo" class="combo-badge hidden">0 HIT</span>
+            <span class="shard-badge" title="Soul Shards">
+              <span class="diamond-icon">◆</span>
+              <span id="hud-shards">0</span>
+            </span>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-hud-forge" class="icon-btn" type="button" title="Sanctum Forge (Tab)">Forge</button>
+            <button id="btn-hud-mute" class="icon-btn" type="button" title="Toggle Sound (M)">Sound</button>
+            <button id="btn-hud-pause" class="icon-btn" type="button" title="Pause (Esc)">Pause</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notification Banner -->
+      <div id="hud-banner" class="hud-banner hidden"></div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div class="touch-left">
+          <button class="touch-btn dir-btn" data-action="left" type="button">◀</button>
+          <button class="touch-btn dir-btn" data-action="down" type="button">▼</button>
+          <button class="touch-btn dir-btn" data-action="right" type="button">▶</button>
+        </div>
+        <div class="touch-right">
+          <div class="touch-row">
+            <button class="touch-btn act-btn secondary" data-action="heal" type="button">FLASK</button>
+            <button class="touch-btn act-btn arcane" data-action="surge" type="button">SURGE</button>
+            <button class="touch-btn act-btn guard" data-action="guard" type="button">PARRY</button>
+          </div>
+          <div class="touch-row">
+            <button class="touch-btn act-btn dash" data-action="dash" type="button">DASH</button>
+            <button class="touch-btn act-btn heavy" data-action="heavy" type="button">HEAVY</button>
+            <button class="touch-btn act-btn light" data-action="light" type="button">SLASH</button>
+            <button class="touch-btn act-btn jump" data-action="jump" type="button">JUMP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="screen-menu" class="screen-overlay">
+      <div class="menu-card panel-glass">
+        <img src="assets/crest.svg" alt="Soul Killer Crest" class="menu-logo-crest" />
+        <div class="brand-kicker">SHADOW-MARTIAL ACTION PLATFORMER</div>
+        <h1 class="game-title">SOUL KILLER</h1>
+        <p class="game-subtitle">Chronicles of the Shattered Spire</p>
+
+        <div class="menu-stats-strip">
+          <div class="mini-stat"><span>BEST SCORE</span><strong id="menu-highscore">0</strong></div>
+          <div class="mini-stat"><span>DUELIST LV</span><strong id="menu-level">1</strong></div>
+          <div class="mini-stat"><span>SOUL SHARDS</span><strong id="menu-shards">45</strong></div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary" type="button">PLAY CAMPAIGN</button>
+          <button id="btn-levels" class="btn btn-secondary" type="button">REALMS (LEVEL SELECT)</button>
+          <button id="btn-forge-menu" class="btn btn-secondary" type="button">SANCTUM FORGE &amp; RELICS</button>
+          <button id="btn-controls-menu" class="btn btn-ghost" type="button">COMBAT CODEX (CONTROLS)</button>
+          <button id="btn-settings-menu" class="btn btn-ghost" type="button">SETTINGS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Select Modal -->
+    <div id="screen-levels" class="screen-overlay hidden">
+      <div class="modal-card panel-glass wide">
+        <div class="modal-head">
+          <div>
+            <span class="brand-kicker">CHOOSE YOUR REALM</span>
+            <h2>SHATTERED SPIRE REALMS</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-ghost small" type="button">BACK</button>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- Sanctum Forge & Relics Modal -->
+    <div id="screen-forge" class="screen-overlay hidden">
+      <div class="modal-card panel-glass wide">
+        <div class="modal-head">
+          <div>
+            <span class="brand-kicker">SOUL KILLER MASTERY &amp; ARTIFACTS</span>
+            <h2>SANCTUM FORGE</h2>
+          </div>
+          <div class="forge-wallet">
+            <span>◆ SOUL SHARDS:</span>
+            <strong id="forge-shards">0</strong>
+            <button id="btn-forge-close" class="btn btn-ghost small" type="button">CLOSE</button>
+          </div>
+        </div>
+
+        <div class="forge-columns">
+          <div class="forge-section">
+            <h3>EQUIPMENT UPGRADES</h3>
+            <div id="forge-upgrades-list" class="forge-list"></div>
+          </div>
+          <div class="forge-section">
+            <h3>EQUIPABLE RELICS</h3>
+            <div id="forge-relics-list" class="forge-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Combat Codex / Controls Modal -->
+    <div id="screen-codex" class="screen-overlay hidden">
+      <div class="modal-card panel-glass">
+        <div class="modal-head">
+          <div>
+            <span class="brand-kicker">MARTIAL TECHNIQUES</span>
+            <h2>COMBAT CODEX</h2>
+          </div>
+          <button id="btn-codex-back" class="btn btn-ghost small" type="button">BACK</button>
+        </div>
+        <div class="codex-grid">
+          <div class="codex-row"><kbd>A / D</kbd> or <kbd>← / →</kbd><span>Run &amp; Footwork</span></div>
+          <div class="codex-row"><kbd>SPACE</kbd> or <kbd>W / ↑</kbd><span>Jump &amp; Double Jump (Hold for higher)</span></div>
+          <div class="codex-row"><kbd>S + SPACE</kbd><span>Drop through Ledge Platforms</span></div>
+          <div class="codex-row"><kbd>J</kbd> / <kbd>Z</kbd> / <kbd>Left Click</kbd><span>3-Hit Martial Light Combo</span></div>
+          <div class="codex-row"><kbd>K</kbd> / <kbd>X</kbd> / <kbd>Right Click</kbd><span>Heavy Guard-Break Cleave</span></div>
+          <div class="codex-row"><kbd>W + Attack</kbd> / <kbd>Air S + Attack</kbd><span>Skyward Fang / Meteor Plunge</span></div>
+          <div class="codex-row"><kbd>S</kbd> or <kbd>F</kbd><span>Guard &amp; Timed Parry (Tap just before hit!)</span></div>
+          <div class="codex-row"><kbd>SHIFT</kbd> / <kbd>L</kbd> / <kbd>C</kbd><span>Shadow Dash (Invulnerable dodge)</span></div>
+          <div class="codex-row"><kbd>E</kbd> / <kbd>U</kbd><span>Shadow Bolt (35) / Eclipse Surge (100)</span></div>
+          <div class="codex-row"><kbd>Q</kbd> / <kbd>H</kbd><span>Drink Healing Flask</span></div>
+          <div class="codex-row"><kbd>TAB</kbd> / <kbd>ESC</kbd><span>Sanctum Forge / Pause Menu</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="screen-settings" class="screen-overlay hidden">
+      <div class="modal-card panel-glass">
+        <div class="modal-head">
+          <div>
+            <span class="brand-kicker">AUDIO &amp; DISPLAY</span>
+            <h2>SETTINGS</h2>
+          </div>
+          <button id="btn-settings-back" class="btn btn-ghost small" type="button">DONE</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-item">
+            <span>Music Volume</span>
+            <input id="set-music-vol" type="range" min="0" max="100" value="55" />
+          </label>
+          <label class="setting-item">
+            <span>SFX Volume</span>
+            <input id="set-sfx-vol" type="range" min="0" max="100" value="78" />
+          </label>
+          <label class="setting-item toggle">
+            <span>Mute All Audio</span>
+            <input id="set-muted" type="checkbox" />
+          </label>
+          <label class="setting-item toggle">
+            <span>Camera Screen Shake</span>
+            <input id="set-shake" type="checkbox" checked />
+          </label>
+          <label class="setting-item">
+            <span>Particle Quality</span>
+            <select id="set-particles">
+              <option value="high">High (Full Bloom)</option>
+              <option value="medium">Medium (Performance)</option>
+            </select>
+          </label>
+          <label class="setting-item">
+            <span>Touch Controls</span>
+            <select id="set-touch">
+              <option value="auto">Auto Detect</option>
+              <option value="on">Always Show</option>
+              <option value="off">Hidden</option>
+            </select>
+          </label>
+          <div class="setting-danger">
+            <button id="btn-reset-save" class="btn btn-danger small" type="button">RESET CAMPAIGN PROGRESS</button>
+            <span id="reset-confirm-msg" class="mini-note hidden">Click again to confirm full reset</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="screen-pause" class="screen-overlay hidden">
+      <div class="modal-card panel-glass narrow">
+        <span class="brand-kicker">REALM SUSPENDED</span>
+        <h2>PAUSED</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary" type="button">RESUME DUEL</button>
+          <button id="btn-pause-forge" class="btn btn-secondary" type="button">SANCTUM FORGE</button>
+          <button id="btn-pause-settings" class="btn btn-secondary" type="button">SETTINGS</button>
+          <button id="btn-pause-restart" class="btn btn-ghost" type="button">RESTART REALM</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="screen-gameover" class="screen-overlay hidden">
+      <div class="modal-card panel-glass narrow defeat">
+        <span class="brand-kicker crimson">THE VEIL CLAIMS YOU</span>
+        <h2>FALLEN IN BATTLE</h2>
+        <p class="outcome-sub">Your gathered XP &amp; Soul Shards have been preserved.</p>
+        <div class="summary-stats">
+          <div><span>SCORE</span><strong id="go-score">0</strong></div>
+          <div><span>FOES VANQUISHED</span><strong id="go-kills">0</strong></div>
+          <div><span>PARRIES</span><strong id="go-parries">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-retry-checkpoint" class="btn btn-primary" type="button">RISE AT LAST SHRINE</button>
+          <button id="btn-go-restart" class="btn btn-secondary" type="button">RESTART REALM</button>
+          <button id="btn-go-forge" class="btn btn-secondary" type="button">SANCTUM FORGE</button>
+          <button id="btn-go-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="screen-victory" class="screen-overlay hidden">
+      <div class="modal-card panel-glass victory">
+        <span id="vic-kicker" class="brand-kicker gold">WARDEN VANQUISHED</span>
+        <h2 id="vic-title">REALM LIBERATED</h2>
+        <div id="vic-stars" class="stars-row">★★★</div>
+        <p id="vic-sub" class="outcome-sub">The fractured seal mends with golden light.</p>
+        <div class="summary-stats">
+          <div><span>REALM SCORE</span><strong id="vic-score">0</strong></div>
+          <div><span>CLEAR TIME</span><strong id="vic-time">00:00</strong></div>
+          <div><span>PARRIES</span><strong id="vic-parries">0</strong></div>
+          <div><span>SHARDS GAINED</span><strong id="vic-shards">+0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-vic-next" class="btn btn-primary" type="button">NEXT REALM</button>
+          <button id="btn-vic-forge" class="btn btn-secondary" type="button">SANCTUM FORGE</button>
+          <button id="btn-vic-replay" class="btn btn-ghost" type="button">REPLAY REALM</button>
+          <button id="btn-vic-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
